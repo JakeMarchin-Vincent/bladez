@@ -35,6 +35,8 @@ DEFAULT_FRESHNESS = 365
 MAX_SOURCE_BYTES = 2_000_000
 FETCH_TIMEOUT = 15
 MIN_QUOTE_CHARS = 8
+MIN_TEXT_CHARS = 12
+RECORD_RE = re.compile(r"^record:[A-Za-z0-9][A-Za-z0-9._-]*/[^\s/]\S*$")
 REV_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 BLOCK = " ¶ "  # boundary between HTML blocks, so a quote cannot span unrelated blocks
 BLOCK_TAGS = {"p", "div", "li", "ul", "ol", "tr", "td", "th", "table", "section", "article",
@@ -206,7 +208,9 @@ class Sources:
         if source.startswith(("http://", "https://")):
             return self._fetch(source)
         if source.startswith("record:"):
-            return None, "record id (not readable here)"
+            if RECORD_RE.match(source):
+                return None, "record id (not readable here)"
+            return None, "malformed record id (use record:<kind>/<id>)"
         if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", source) and not re.match(r"^[a-zA-Z]:[\\/]", source):
             return None, "unsupported source type"
         path = Path(source)
@@ -238,6 +242,8 @@ def check_claim(claim: dict, rev: str, output_text: str, sources: Sources, today
     result = {"id": claim["id"], "text": claim["text"], "type": ctype, "source": source, "quote": quote}
     if claim["output_rev"] != rev:
         return {**result, "status": "held", "reason": "written for a different version of the output"}
+    if len(normalise(claim["text"])) < MIN_TEXT_CHARS:
+        return {**result, "status": "held", "reason": "claim text too short to match the output"}
     if normalise(claim["text"]) not in output_text:
         return {**result, "status": "held", "reason": "claim text not found in the output"}
     if ctype in ("opinion", "common"):

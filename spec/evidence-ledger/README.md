@@ -35,15 +35,15 @@ The checker works out the status itself. It ignores the `status` the author wrot
 |---|---|
 | `sourced` | The quote is found in the source, the source is fresh enough, and the output hash matches. |
 | `held` | Missing source or quote, quote not found, too old, or written for a different version of the output. |
-| `unverified` | The source could not be read (offline, blocked, or a record id). Never counts as sourced. |
+| `unverified` | The source could not be read (offline, blocked, malformed, or a record id on a `fact`). Never counts as sourced. |
 | `exempt` | `opinion` or `common`. |
 
 ## Rules
 
-- **The claim must be in the output.** `text` has to appear in the output file. Otherwise it is held.
+- **The claim must be in the output.** `text` (12+ characters) has to appear in the output file. Otherwise it is held.
 - **Quote match.** The quote must appear in the source text. Case, spacing, curly quotes and dashes are normalised first. HTML is reduced to visible text, and a quote cannot run across two separate blocks. Quotes need at least 8 characters and 2 words.
-- **Sources.** An `http(s)` URL, a file inside `sources/` (or a `--sources-root`), or a `record:` id. A claim can never cite its own output or ledger. Other schemes are not read.
-- **Network.** Localhost and private addresses are never fetched unless `--allow-private-network` is passed. Redirects must stay on public `http(s)` addresses.
+- **Sources.** An `http(s)` URL, a file inside `sources/` (or a `--sources-root`), or a `record:<kind>/<id>` id such as `record:pr/270`. A claim can never cite its own output or ledger. Other schemes are not read.
+- **Network.** Localhost and private addresses are never fetched unless `--allow-private-network` is passed. Redirects must stay on public `http(s)` addresses. Known limit: the host is resolved before the fetch and again by the fetch itself, so a hostile DNS server on an untrusted network could switch answers in between.
 - **Freshness.** Set by `lane`: `lead-signal` 30 days, `market-stat` 365 days, `own-records` no limit (local or record sources only). No lane means 365 days. An unknown lane is held.
 - **Version lock.** `output_rev` must equal the sha256 of the output file. Approve one version, and the ledger is bound to it.
 - **Private sources.** Store a path or record id and the quote. Never paste a private document into the ledger.
@@ -63,3 +63,5 @@ It writes `evidence.html` and prints a result in the same shape as a promptfoo `
 Options: `--offline` (never fetch URLs), `--output FILE` (which file the ledger belongs to), `--now YYYY-MM-DD`, `--sources-root DIR` (extra folder local sources may come from), `--allow-private-network`.
 
 `opinion` and `common` claims that contain a number are still exempt, but the reason warns that they may be facts. The Quality agent reviews them.
+
+A `first_hand` claim citing a well-formed `record:` id counts as sourced on trust, and is labelled first-hand. A record resolver comes later.

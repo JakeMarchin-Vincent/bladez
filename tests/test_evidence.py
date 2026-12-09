@@ -237,6 +237,15 @@ class LedgerCase(Base):
         self.write(self.claim(type="common", source="", quote="", text="Most venues grew 11% this year", output_rev=rev))
         self.assertIn("has a number", self.run_check()[1]["componentResults"][0]["reason"])
 
+    def test_malformed_record_is_unverified(self):
+        for src in ("record:", "record:junk", "record: x/y"):
+            self.write(self.claim(type="first_hand", source=src, quote="", text="We shipped the Hohm flow in 3 weeks"))
+            self.assertEqual(self.status(self.run_check()[1]), "unverified", src)
+
+    def test_tiny_claim_text_is_held(self):
+        self.write(self.claim(text="a"))
+        self.assertIn("too short", self.run_check()[1]["componentResults"][0]["reason"])
+
     def test_rev_subcommand(self):
         self.assertEqual(be.main(["rev", str(self.dir / "issue.md")]), 0)
 
