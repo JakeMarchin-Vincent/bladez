@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JakeMarchin-Vincent/bladez/spec/evidence-ledger/schema.json",
+  "title": "Evidence ledger claim (v0.1)",
+  "description": "One line of evidence.jsonl. Each line is one claim made in the output it sits next to.",
+  "type": "object",
+  "required": ["id", "text", "type", "output_rev"],
+  "additionalProperties": true,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "text": { "type": "string", "minLength": 1, "description": "The claim as it appears in the output." },
+    "type": { "enum": ["fact", "first_hand", "opinion", "common"] },
+    "source": {
+      "type": "string",
+      "description": "An http(s) URL, a path relative to the ledger folder, or a record id such as record:pr/123."
+    },
+    "retrieved_at": { "type": "string", "format": "date", "description": "When the source was read (YYYY-MM-DD)." },
+    "quote": { "type": "string", "description": "Exact words from the source that support the claim." },
+    "status": {
+      "enum": ["sourced", "held", "unverified", "exempt"],
+      "description": "What the author believes. The checker recomputes it and never trusts this field."
+    },
+    "output_rev": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "sha256 of the output file this claim belongs to."
+    },
+    "lane": { "type": "string", "description": "Niche lane. Sets the freshness window." }
+  }
+}
