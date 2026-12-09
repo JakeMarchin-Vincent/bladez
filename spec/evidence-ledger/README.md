@@ -7,6 +7,7 @@ newsletter-v3/
   issue.md          the output
   evidence.jsonl    one JSON object per claim
   evidence.html     readable view, written by the checker
+  sources/          local copies of sources (optional)
 ```
 
 ## A claim
@@ -39,8 +40,11 @@ The checker works out the status itself. It ignores the `status` the author wrot
 
 ## Rules
 
-- **Quote match.** The quote must appear in the source text. Case, spacing, curly quotes and dashes are normalised first. HTML tags are stripped.
-- **Freshness.** Set by `lane`. Defaults: `lead-signal` 30 days, `market-stat` 365 days, `own-records` no limit, anything else 365 days.
+- **The claim must be in the output.** `text` has to appear in the output file. Otherwise it is held.
+- **Quote match.** The quote must appear in the source text. Case, spacing, curly quotes and dashes are normalised first. HTML is reduced to visible text, and a quote cannot run across two separate blocks. Quotes need at least 8 characters and 2 words.
+- **Sources.** An `http(s)` URL, a file inside `sources/` (or a `--sources-root`), or a `record:` id. A claim can never cite its own output or ledger. Other schemes are not read.
+- **Network.** Localhost and private addresses are never fetched unless `--allow-private-network` is passed. Redirects must stay on public `http(s)` addresses.
+- **Freshness.** Set by `lane`: `lead-signal` 30 days, `market-stat` 365 days, `own-records` no limit (local or record sources only). No lane means 365 days. An unknown lane is held.
 - **Version lock.** `output_rev` must equal the sha256 of the output file. Approve one version, and the ledger is bound to it.
 - **Private sources.** Store a path or record id and the quote. Never paste a private document into the ledger.
 
@@ -56,4 +60,6 @@ python3 tools/evidence/bladez_evidence.py check path/to/output-folder
 
 It writes `evidence.html` and prints a result in the same shape as a promptfoo `GradingResult` (`pass`, `score`, `reason`, `namedScores`, `componentResults`).
 
-Options: `--offline` (never fetch URLs), `--output FILE` (which file the ledger belongs to), `--now YYYY-MM-DD`, `--sources-root DIR` (extra folder local sources may come from).
+Options: `--offline` (never fetch URLs), `--output FILE` (which file the ledger belongs to), `--now YYYY-MM-DD`, `--sources-root DIR` (extra folder local sources may come from), `--allow-private-network`.
+
+`opinion` and `common` claims that contain a number are still exempt, but the reason warns that they may be facts. The Quality agent reviews them.
