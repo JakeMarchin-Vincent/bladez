@@ -1,8 +1,8 @@
-# mvBlades
+# Bladez
 
 Quality blades for AI agents.
 
-Keep the agents and tools you already use. mvBlades adds tested packs and an evidence ledger, so you can check an output before you approve it.
+Keep the agents and tools you already use. Bladez adds tested packs and an evidence ledger, so you can check an output before you approve it.
 
 Works with Claude Code, Codex and Hermes. ChatGPT connects through MCP.
 
